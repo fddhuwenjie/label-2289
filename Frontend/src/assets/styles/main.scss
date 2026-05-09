@@ -1,0 +1,365 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --primary-gold: #d4af37;
+  --primary-gold-light: #f4e4bc;
+  --secondary-rose: #b76e79;
+  --accent-jade: #00a86b;
+  
+  --bg-deep: #0a0a0f;
+  --bg-dark: #12121a;
+  --bg-card: rgba(255, 255, 255, 0.02);
+  --bg-card-hover: rgba(255, 255, 255, 0.05);
+  
+  --text-primary: #f5f5f7;
+  --text-secondary: rgba(255, 255, 255, 0.6);
+  --text-muted: rgba(255, 255, 255, 0.4);
+  
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-gold: rgba(212, 175, 55, 0.3);
+  
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  
+  // 五行颜色 - 更精致的配色
+  --wood-color: #7dd3a0;
+  --fire-color: #ff8a80;
+  --earth-color: #ffd54f;
+  --metal-color: #e8eaed;
+  --water-color: #82b1ff;
+  
+  --shadow-glow: 0 0 60px rgba(212, 175, 55, 0.15);
+  --shadow-card: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Noto Serif SC', 'PingFang SC', 'Microsoft YaHei', serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  line-height: 1.7;
+  min-height: 100vh;
+  overflow-x: hidden;
+  
+  // 精致的背景纹理
+  background-image: 
+    radial-gradient(ellipse at 20% 0%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(183, 110, 121, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(0, 168, 107, 0.03) 0%, transparent 70%);
+  background-attachment: fixed;
+}
+
+// 选中文字样式
+::selection {
+  background: rgba(212, 175, 55, 0.3);
+  color: var(--text-primary);
+}
+
+// 滚动条美化
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.3);
+  border-radius: 3px;
+  
+  &:hover {
+    background: rgba(212, 175, 55, 0.5);
+  }
+}
+
+// 高端卡片样式
+.card {
+  background: var(--glass-bg);
+  border-radius: 24px;
+  padding: 2rem;
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-card);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.4), transparent);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  
+  &:hover {
+    border-color: var(--border-gold);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card), var(--shadow-glow);
+    
+    &::before {
+      opacity: 1;
+    }
+  }
+}
+
+// 高端按钮样式
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem 2.5rem;
+  border: none;
+  border-radius: 100px;
+  font-size: 1rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 0.5px;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+  }
+  
+  &:hover::before {
+    left: 100%;
+  }
+  
+  &-primary {
+    background: linear-gradient(135deg, var(--primary-gold) 0%, var(--secondary-rose) 100%);
+    color: var(--bg-deep);
+    box-shadow: 0 10px 40px rgba(212, 175, 55, 0.3);
+    
+    &:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 20px 60px rgba(212, 175, 55, 0.4);
+    }
+    
+    &:active {
+      transform: translateY(-1px) scale(0.98);
+    }
+    
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+  }
+  
+  &-secondary {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-gold);
+    
+    &:hover {
+      background: rgba(212, 175, 55, 0.1);
+      border-color: var(--primary-gold);
+      transform: translateY(-2px);
+    }
+  }
+  
+  &-ghost {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-secondary);
+    
+    &:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+  }
+}
+
+// 高端输入框样式
+.input-group {
+  margin-bottom: 1.5rem;
+  
+  label {
+    display: block;
+    margin-bottom: 0.75rem;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  
+  input, select {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-family: inherit;
+    transition: all 0.3s ease;
+    
+    &:focus {
+      outline: none;
+      border-color: var(--primary-gold);
+      background: rgba(212, 175, 55, 0.05);
+      box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1);
+    }
+    
+    &::placeholder {
+      color: var(--text-muted);
+    }
+  }
+  
+  select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.4)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1rem;
+    padding-right: 3rem;
+    
+    option {
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      padding: 0.5rem;
+    }
+  }
+}
+
+// 五行标签 - 更精致
+.element-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.375rem 1rem;
+  border-radius: 100px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  
+  &.wood {
+    background: linear-gradient(135deg, rgba(125, 211, 160, 0.15), rgba(125, 211, 160, 0.05));
+    color: var(--wood-color);
+    border: 1px solid rgba(125, 211, 160, 0.2);
+  }
+  
+  &.fire {
+    background: linear-gradient(135deg, rgba(255, 138, 128, 0.15), rgba(255, 138, 128, 0.05));
+    color: var(--fire-color);
+    border: 1px solid rgba(255, 138, 128, 0.2);
+  }
+  
+  &.earth {
+    background: linear-gradient(135deg, rgba(255, 213, 79, 0.15), rgba(255, 213, 79, 0.05));
+    color: var(--earth-color);
+    border: 1px solid rgba(255, 213, 79, 0.2);
+  }
+  
+  &.metal {
+    background: linear-gradient(135deg, rgba(232, 234, 237, 0.15), rgba(232, 234, 237, 0.05));
+    color: var(--metal-color);
+    border: 1px solid rgba(232, 234, 237, 0.2);
+  }
+  
+  &.water {
+    background: linear-gradient(135deg, rgba(130, 177, 255, 0.15), rgba(130, 177, 255, 0.05));
+    color: var(--water-color);
+    border: 1px solid rgba(130, 177, 255, 0.2);
+  }
+}
+
+// 动画
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.2); }
+  50% { box-shadow: 0 0 40px rgba(212, 175, 55, 0.4); }
+}
+
+@keyframes rotate-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.fade-in {
+  animation: fadeIn 0.6s ease forwards;
+}
+
+// 装饰性元素
+.decorative-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--primary-gold), transparent);
+  opacity: 0.3;
+}
+
+.decorative-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary-gold);
+  box-shadow: 0 0 10px var(--primary-gold);
+}
+
+// 响应式
+@media (max-width: 768px) {
+  .card {
+    padding: 1.5rem;
+    border-radius: 20px;
+  }
+  
+  .btn {
+    padding: 0.875rem 2rem;
+  }
+}
