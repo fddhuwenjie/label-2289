@@ -82,8 +82,7 @@ export function getShichen(hour) {
 
 // 计算年柱
 export function getYearPillar(year, month, day, hour) {
-  const lichunDate = getLichunDate(year)
-  if (month < lichunDate.month || (month === lichunDate.month && day < lichunDate.day)) {
+  if (isBeforeJieqi(year, month, day, hour, 'lichun')) {
     year -= 1
   }
   
@@ -253,13 +252,15 @@ function getMonthJieqi(year, month, day, hour) {
   
   if (month === 1) {
     const xiaohanDate = getJieqiDate('xiaohan', year)
-    if (month < xiaohanDate.month || (month === xiaohanDate.month && day < xiaohanDate.day)) {
+    if (month < xiaohanDate.month || 
+        (month === xiaohanDate.month && (day < xiaohanDate.day || 
+          (day === xiaohanDate.day && hour < xiaohanDate.hour)))) {
       return 10
     }
     return 11
   }
   
-  if (day >= jieqiDate.day) {
+  if (day > jieqiDate.day || (day === jieqiDate.day && hour >= jieqiDate.hour)) {
     return jieqiIndex
   } else {
     return (jieqiIndex - 1 + 12) % 12
