@@ -82,8 +82,7 @@ export function getShichen(hour) {
 
 // 计算年柱
 export function getYearPillar(year, month, day, hour) {
-  const lichunDate = getLichunDate(year)
-  if (month < lichunDate.month || (month === lichunDate.month && day < lichunDate.day)) {
+  if (isBeforeJieqi(year, month, day, hour, 'lichun')) {
     year -= 1
   }
   
@@ -167,15 +166,14 @@ function getJieqiDate(jieqiName, year) {
 }
 
 /**
- * 获取立春日期
- * 立春是农历年的分界点，决定年柱的划分
+ * 判断给定日期时间是否在指定节气之前
  * @param {number} year - 公历年份
- * @returns {Object} 包含月份和日期的对象
+ * @param {number} month - 公历月份
+ * @param {number} day - 公历日期
+ * @param {number} hour - 小时
+ * @param {string} jieqiName - 节气名称
+ * @returns {boolean} 是否在节气之前
  */
-function getLichunDate(year) {
-  return getJieqiDate('lichun', year)
-}
-
 function isBeforeJieqi(year, month, day, hour, jieqiName) {
   const jieqiDate = getJieqiDate(jieqiName, year)
   if (!jieqiDate) return false
@@ -249,17 +247,15 @@ export function getMonthPillar(year, month, day, hour, yearGan) {
 function getMonthJieqi(year, month, day, hour) {
   const jieqiIndex = month - 1
   const jieqiName = JIEQI_ORDER[jieqiIndex]
-  const jieqiDate = getJieqiDate(jieqiName, year)
   
   if (month === 1) {
-    const xiaohanDate = getJieqiDate('xiaohan', year)
-    if (month < xiaohanDate.month || (month === xiaohanDate.month && day < xiaohanDate.day)) {
+    if (isBeforeJieqi(year, month, day, hour, 'xiaohan')) {
       return 10
     }
     return 11
   }
   
-  if (day >= jieqiDate.day) {
+  if (!isBeforeJieqi(year, month, day, hour, jieqiName)) {
     return jieqiIndex
   } else {
     return (jieqiIndex - 1 + 12) % 12
