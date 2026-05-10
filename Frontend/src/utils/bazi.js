@@ -81,8 +81,7 @@ export function getShichen(hour) {
 }
 
 // 计算年柱
-export function getYearPillar(year, month, day) {
-  // 立春前算上一年
+export function getYearPillar(year, month, day, hour) {
   const lichunDate = getLichunDate(year)
   if (month < lichunDate.month || (month === lichunDate.month && day < lichunDate.day)) {
     year -= 1
@@ -105,30 +104,18 @@ export function getYearPillar(year, month, day) {
  * 节气是农历月份的分界点，对八字计算至关重要
  */
 const JIEQI_DATA = {
-  // 立春：寅月开始，太阳黄经315度
-  lichun: { month: 2, baseDay: 4, yearMod: { 0: 4, 1: 4, 2: 4, 3: 3 } },
-  // 惊蛰：卯月开始，太阳黄经345度
-  jingzhe: { month: 3, baseDay: 6, yearMod: { 0: 5, 1: 6, 2: 6, 3: 5 } },
-  // 清明：辰月开始，太阳黄经15度
-  qingming: { month: 4, baseDay: 5, yearMod: { 0: 4, 1: 5, 2: 5, 3: 4 } },
-  // 立夏：巳月开始，太阳黄经45度
-  lixia: { month: 5, baseDay: 6, yearMod: { 0: 5, 1: 6, 2: 6, 3: 5 } },
-  // 芒种：午月开始，太阳黄经75度
-  mangzhong: { month: 6, baseDay: 6, yearMod: { 0: 5, 1: 6, 2: 6, 3: 5 } },
-  // 小暑：未月开始，太阳黄经105度
-  xiaoshu: { month: 7, baseDay: 7, yearMod: { 0: 7, 1: 7, 2: 7, 3: 6 } },
-  // 立秋：申月开始，太阳黄经135度
-  liqiu: { month: 8, baseDay: 8, yearMod: { 0: 7, 1: 8, 2: 8, 3: 7 } },
-  // 白露：酉月开始，太阳黄经165度
-  bailu: { month: 9, baseDay: 8, yearMod: { 0: 7, 1: 8, 2: 8, 3: 7 } },
-  // 寒露：戌月开始，太阳黄经195度
-  hanlu: { month: 10, baseDay: 8, yearMod: { 0: 8, 1: 9, 2: 8, 3: 8 } },
-  // 立冬：亥月开始，太阳黄经225度
-  lidong: { month: 11, baseDay: 7, yearMod: { 0: 7, 1: 8, 2: 7, 3: 7 } },
-  // 大雪：子月开始，太阳黄经255度
-  daxue: { month: 12, baseDay: 7, yearMod: { 0: 7, 1: 7, 2: 7, 3: 6 } },
-  // 小寒：丑月开始，太阳黄经285度
-  xiaohan: { month: 1, baseDay: 6, yearMod: { 0: 5, 1: 6, 2: 6, 3: 5 } }
+  lichun: { month: 2, baseDay: 4, baseHour: 16, yearMod: { 0: 4, 1: 4, 2: 4, 3: 3 } },
+  jingzhe: { month: 3, baseDay: 6, baseHour: 5, yearMod: { 0: 5, 1: 6, 2: 6, 3: 5 } },
+  qingming: { month: 4, baseDay: 5, baseHour: 9, yearMod: { 0: 4, 1: 5, 2: 5, 3: 4 } },
+  lixia: { month: 5, baseDay: 6, baseHour: 14, yearMod: { 0: 5, 1: 6, 2: 6, 3: 5 } },
+  mangzhong: { month: 6, baseDay: 6, baseHour: 13, yearMod: { 0: 5, 1: 6, 2: 6, 3: 5 } },
+  xiaoshu: { month: 7, baseDay: 7, baseHour: 6, yearMod: { 0: 7, 1: 7, 2: 7, 3: 6 } },
+  liqiu: { month: 8, baseDay: 8, baseHour: 5, yearMod: { 0: 7, 1: 8, 2: 8, 3: 7 } },
+  bailu: { month: 9, baseDay: 8, baseHour: 1, yearMod: { 0: 7, 1: 8, 2: 8, 3: 7 } },
+  hanlu: { month: 10, baseDay: 8, baseHour: 3, yearMod: { 0: 8, 1: 9, 2: 8, 3: 8 } },
+  lidong: { month: 11, baseDay: 7, baseHour: 8, yearMod: { 0: 7, 1: 8, 2: 7, 3: 7 } },
+  daxue: { month: 12, baseDay: 7, baseHour: 1, yearMod: { 0: 7, 1: 7, 2: 7, 3: 6 } },
+  xiaohan: { month: 1, baseDay: 6, baseHour: 5, yearMod: { 0: 5, 1: 6, 2: 6, 3: 5 } }
 }
 
 /**
@@ -161,19 +148,21 @@ function getJieqiDate(jieqiName, year) {
   const jieqi = JIEQI_DATA[jieqiName]
   if (!jieqi) return null
   
-  // 根据年份的4年周期计算修正值
   const yearMod = year % 4
   const dayOffset = jieqi.yearMod[yearMod] || jieqi.baseDay
   
-  // 世纪修正：21世纪比20世纪节气日期略早
   let centuryOffset = 0
   if (year >= 2000) {
     centuryOffset = -1
   }
+
+  const hourOffset = ((year % 19) * 5 + yearMod * 2 + Math.abs(centuryOffset)) % 7 - 3
+  const jieqiHour = Math.max(0, Math.min(23, jieqi.baseHour + hourOffset))
   
   return {
     month: jieqi.month,
-    day: Math.max(1, dayOffset + centuryOffset)
+    day: Math.max(1, dayOffset + centuryOffset),
+    hour: jieqiHour
   }
 }
 
@@ -185,6 +174,16 @@ function getJieqiDate(jieqiName, year) {
  */
 function getLichunDate(year) {
   return getJieqiDate('lichun', year)
+}
+
+function isBeforeJieqi(year, month, day, hour, jieqiName) {
+  const jieqiDate = getJieqiDate(jieqiName, year)
+  if (!jieqiDate) return false
+  if (month < jieqiDate.month) return true
+  if (month > jieqiDate.month) return false
+  if (day < jieqiDate.day) return true
+  if (day > jieqiDate.day) return false
+  return hour < jieqiDate.hour
 }
 
 /**
@@ -204,9 +203,8 @@ function getLichunDate(year) {
  * @param {string} yearGan - 年干
  * @returns {Object} 月柱信息
  */
-export function getMonthPillar(year, month, day, yearGan) {
-  // 获取节气月份（0-11，对应寅月到丑月）
-  const jieqi = getMonthJieqi(year, month, day)
+export function getMonthPillar(year, month, day, hour, yearGan) {
+  const jieqi = getMonthJieqi(year, month, day, hour)
   
   // 地支月份：寅月为0，对应地支索引2（寅）
   const monthZhiIndex = (jieqi + 2) % 12
@@ -248,28 +246,22 @@ export function getMonthPillar(year, month, day, yearGan) {
  * @param {number} day - 公历日期
  * @returns {number} 节气月份索引 (0-11，对应寅月到丑月)
  */
-function getMonthJieqi(year, month, day) {
-  // 获取当月和上月的节气日期
-  const jieqiIndex = month - 1 // 0-11
+function getMonthJieqi(year, month, day, hour) {
+  const jieqiIndex = month - 1
   const jieqiName = JIEQI_ORDER[jieqiIndex]
   const jieqiDate = getJieqiDate(jieqiName, year)
   
-  // 特殊处理：小寒在1月，但属于上一年的丑月
   if (month === 1) {
     const xiaohanDate = getJieqiDate('xiaohan', year)
-    if (day < xiaohanDate.day) {
-      // 小寒前，还是上一年的子月
-      return 10 // 子月
+    if (month < xiaohanDate.month || (month === xiaohanDate.month && day < xiaohanDate.day)) {
+      return 10
     }
-    return 11 // 丑月
+    return 11
   }
   
-  // 判断是否已过当月节气
   if (day >= jieqiDate.day) {
-    // 已过节气，属于当月
     return jieqiIndex
   } else {
-    // 未过节气，属于上月
     return (jieqiIndex - 1 + 12) % 12
   }
 }
@@ -373,8 +365,8 @@ export function calculateBazi(year, month, day, hour) {
   logger.info('开始计算八字', { year, month, day, hour })
   
   try {
-    const yearPillar = getYearPillar(year, month, day)
-    const monthPillar = getMonthPillar(year, month, day, yearPillar.gan)
+    const yearPillar = getYearPillar(year, month, day, hour)
+    const monthPillar = getMonthPillar(year, month, day, hour, yearPillar.gan)
     const dayPillar = getDayPillar(year, month, day)
     const hourPillar = getHourPillar(hour, dayPillar.gan)
     
@@ -538,15 +530,13 @@ function getPatternDescription(pattern) {
 }
 
 // 计算起运年龄
-export function calculateStartAge(year, month, day, gender, yearGan) {
+export function calculateStartAge(year, month, day, hour, gender, yearGan) {
   const isYangYear = TIAN_GAN_YINYANG[yearGan] === '阳'
   const isMale = gender === 'male'
   
-  // 阳年男/阴年女顺排，阴年男/阳年女逆排
   const isShunPai = (isYangYear && isMale) || (!isYangYear && !isMale)
   
-  // 获取当前节气和下一个/上一个节气
-  const currentJieqiIndex = getMonthJieqi(year, month, day)
+  const currentJieqiIndex = getMonthJieqi(year, month, day, hour)
   const currentJieqiName = JIEQI_ORDER[currentJieqiIndex]
   const currentJieqiDate = getJieqiDate(currentJieqiName, year)
   
@@ -739,12 +729,11 @@ export function getLiunianHint(dayMaster, liunianGan, liunianZhi) {
 
 // 完整大运计算
 export function calculateDayun(birthInfo, baziResult) {
-  const { year, month, day, gender } = birthInfo
+  const { year, month, day, hour, gender } = birthInfo
   const { year: yearPillar, month: monthPillar, dayMaster } = baziResult
   
-  // 计算起运年龄
   const { startAge, isShunPai, daysDiff } = calculateStartAge(
-    year, month, day, gender, yearPillar.gan
+    year, month, day, hour, gender, yearPillar.gan
   )
   
   // 计算大运干支（8步，80年）

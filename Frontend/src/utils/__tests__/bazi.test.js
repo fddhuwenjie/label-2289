@@ -45,19 +45,31 @@ describe('八字计算核心功能', () => {
 
   describe('getYearPillar - 年柱计算', () => {
     it('2024年（甲辰年）立春后', () => {
-      const result = getYearPillar(2024, 3, 15)
+      const result = getYearPillar(2024, 3, 15, 12)
       expect(result.gan).toBe('甲')
       expect(result.zhi).toBe('辰')
     })
 
     it('2024年立春前应算2023年（癸卯年）', () => {
-      const result = getYearPillar(2024, 1, 15)
+      const result = getYearPillar(2024, 1, 15, 12)
       expect(result.gan).toBe('癸')
       expect(result.zhi).toBe('卯')
     })
 
+    it('立春当天时刻之前应算上一年', () => {
+      const result = getYearPillar(2024, 2, 3, 10)
+      expect(result.gan).toBe('癸')
+      expect(result.zhi).toBe('卯')
+    })
+
+    it('立春当天时刻之后应算当年', () => {
+      const result = getYearPillar(2024, 2, 3, 20)
+      expect(result.gan).toBe('甲')
+      expect(result.zhi).toBe('辰')
+    })
+
     it('1990年（庚午年）', () => {
-      const result = getYearPillar(1990, 6, 15)
+      const result = getYearPillar(1990, 6, 15, 12)
       expect(result.gan).toBe('庚')
       expect(result.zhi).toBe('午')
     })
@@ -254,5 +266,18 @@ describe('边界情况测试', () => {
   it('处理子时跨日（23点）', () => {
     const result = calculateBazi(2024, 6, 15, 23)
     expect(result.bazi.hour.zhi).toBe('子')
+  })
+
+  it('立春当天时刻之前年柱和月柱应属上一年', () => {
+    const beforeLichun = calculateBazi(2024, 2, 3, 10)
+    const afterLichun = calculateBazi(2024, 2, 3, 20)
+    expect(beforeLichun.bazi.year.zhi).not.toBe(afterLichun.bazi.year.zhi)
+    expect(beforeLichun.bazi.month.zhi).not.toBe(afterLichun.bazi.month.zhi)
+  })
+
+  it('节气当天小时精度影响月柱判断', () => {
+    const beforeJieqi = calculateBazi(2024, 3, 4, 0)
+    const afterJieqi = calculateBazi(2024, 3, 4, 10)
+    expect(beforeJieqi.bazi.month.zhi).not.toBe(afterJieqi.bazi.month.zhi)
   })
 })
